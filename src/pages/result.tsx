@@ -1,6 +1,6 @@
 import { useRef } from "react";
 import { Link, Navigate, useLocation, useNavigate } from "react-router";
-import { toPng } from "html-to-image";
+
 import { NavLink } from "react-router";
 import Dice from "@/components/Dice";
 import { toast } from "sonner";
