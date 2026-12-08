@@ -3,6 +3,7 @@ import Home from "@/pages/Home";
 import Roll from "@/pages/Roll";
 import { Toaster } from "@/components/ui/sonner";
 import Result from "./pages/result";
+import { Analytics } from "@vercel/analytics/react";
 
 import Wishes from "./pages/wishes";
 export default function App() {
@@ -16,6 +17,7 @@ export default function App() {
         <Route path="/wishes" element={<Wishes />} />
       </Routes>
       <Toaster position="top-center" />
+      <Analytics />
     </BrowserRouter>
   );
 }
