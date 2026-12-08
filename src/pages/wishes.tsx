@@ -1,10 +1,13 @@
 import { Link } from "react-router";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
+import { motion } from "motion/react";
+
 import { supabase } from "@/lib/supabase";
+import Dice from "@/components/Dice";
 import { getDeviceId } from "@/lib/device";
-//mport { p } from "node_modules/cn/dist/compiler2";
 import ShareButton from "@/components/ShareButton";
+
 const verdicts = [
   "Not yet",
   "Slow road",
@@ -14,26 +17,58 @@ const verdicts = [
   "It's yours",
 ];
 
-type Wish = { wish: string; category: string; face: number; answer: string };
+type Wish = {
+  wish: string;
+  category: string;
+  face: number;
+  answer: string;
+};
 
 export default function Wishes() {
   const [wishes, setWishes] = useState<Wish[]>([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    supabase
-      .rpc("my_wishes", { p_device: getDeviceId() })
-      .then(({ data, error }) => {
-        if (error) toast.error(error.message);
-        else setWishes(data);
-        setLoading(false);
-      });
+    let isMounted = true;
+
+    const fetchWishes = async () => {
+      try {
+        const { data, error } = await supabase.rpc("my_wishes", {
+          p_device: getDeviceId(),
+        });
+
+        if (error) throw error;
+
+        if (isMounted) {
+          setWishes(data ?? []);
+        }
+      } catch (error) {
+        if (isMounted) {
+          toast.error(
+            error instanceof Error
+              ? error.message
+              : "Failed to load your wishes."
+          );
+        }
+      } finally {
+        if (isMounted) {
+          setLoading(false);
+        }
+      }
+    };
+
+    fetchWishes();
+
+    return () => {
+      isMounted = false;
+    };
   }, []);
 
   return (
     <div className="min-h-screen bg-night text-white">
       <header className="mx-auto flex w-full max-w-7xl items-center justify-between px-6 py-6">
         <span className="font-display text-2xl">Wish Dice</span>
+
         <Link to="/" className="font-bold text-gold">
           Back
         </Link>
@@ -42,6 +77,7 @@ export default function Wishes() {
       <main className="mx-auto w-full max-w-7xl px-6 py-8">
         <div className="mb-8 flex flex-wrap items-center justify-between gap-4">
           <h1 className="font-display text-4xl lg:text-6xl">My 2027 wishes</h1>
+
           <Link
             to="/"
             className="rounded-2xl bg-gold px-8 py-4 font-bold text-night"
@@ -51,7 +87,20 @@ export default function Wishes() {
         </div>
 
         {loading ? (
-          <p>Loading...</p>
+          <div className="flex flex-col items-center justify-center gap-4 py-20">
+            <motion.div
+              animate={{ rotate: 360 }}
+              transition={{
+                repeat: Infinity,
+                duration: 1.5,
+                ease: "linear",
+              }}
+            >
+              <Dice face={5} />
+            </motion.div>
+
+            <p className="text-[#B9C4DE] mt-6">Loading your wishes...</p>
+          </div>
         ) : wishes.length === 0 ? (
           <p className="text-[#B9C4DE]">
             No wishes saved yet. Roll the die to add your first one.
@@ -60,7 +109,7 @@ export default function Wishes() {
           <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
             {wishes.map((item, i) => (
               <div
-                key={i}
+                key={`${item.wish}-${i}`}
                 className="flex flex-col gap-4 rounded-3xl bg-[#1D2C50] p-7"
               >
                 <span
@@ -70,10 +119,13 @@ export default function Wishes() {
                 >
                   {item.face}
                 </span>
-                <p className="text-xl font-bold break-words">{item.wish}</p>
+
+                <p className="break-words text-xl font-bold">{item.wish}</p>
+
                 <p className="text-[#B9C4DE]">{item.answer}</p>
-                <p className="text-sm text-[#B9C4DE] capitalize">
-                  {verdicts[item.face - 1]} · {item.category}
+
+                <p className="text-sm capitalize text-[#B9C4DE]">
+                  {verdicts[item.face - 1] ?? "Unknown"} · {item.category}
                 </p>
 
                 <ShareButton

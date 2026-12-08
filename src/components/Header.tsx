@@ -8,7 +8,12 @@ function Header() {
           Wish Dice{" "}
         </NavLink>
       </h1>
-      <p className="text-gold text-base">My wish </p>
+      <p className="text-gold text-base">
+        {" "}
+        <NavLink to="/wishes" end>
+          My wish{" "}
+        </NavLink>{" "}
+      </p>
     </div>
   );
 }
