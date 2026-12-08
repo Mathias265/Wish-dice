@@ -2,7 +2,7 @@ import { Link } from "react-router";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { motion } from "motion/react";
-
+import { NavLink } from "react-router";
 import { supabase } from "@/lib/supabase";
 import Dice from "@/components/Dice";
 import { getDeviceId } from "@/lib/device";
@@ -65,16 +65,21 @@ export default function Wishes() {
   }, []);
 
   return (
-    <div className="min-h-screen bg-night text-white">
-      <header className="mx-auto flex w-full max-w-7xl items-center justify-between px-6 py-6">
-        <span className="font-display text-2xl">Wish Dice</span>
+    <div className="min-h-screen bg-night text-white mx-auto px-6 py-6 max-w-7xl">
+      <header className="flex justify-between items-center py-2">
+        <span className="text-white font-bold text-xl">
+          {" "}
+          <NavLink to="/" end>
+            Wish Dice{" "}
+          </NavLink>
+        </span>
 
         <Link to="/" className="font-bold text-gold">
           Back
         </Link>
       </header>
 
-      <main className="mx-auto w-full max-w-7xl px-6 py-8">
+      <main className="mx-auto w-full px-6 py-8">
         <div className="mb-8 flex flex-wrap items-center justify-between gap-4">
           <h1 className="font-display text-4xl lg:text-6xl">My 2027 wishes</h1>
 
